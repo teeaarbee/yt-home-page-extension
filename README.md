@@ -1,62 +1,42 @@
-# 📺 YouTube Watch Later Focus
+# YouTube Watch Later Homepage
 
-> **Reclaim your homepage. Focus on what matters.**
+A browser extension that replaces the YouTube homepage feed with your Watch Later playlist. Open youtube.com and instead of recommendations you get a grid of the videos you saved, without being redirected to the playlist page.
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg?style=for-the-badge)
-![License](https://img.shields.io/badge/license-MIT-green.svg?style=for-the-badge)
-![Made with WXT](https://img.shields.io/badge/Made%20with-WXT-orange.svg?style=for-the-badge)
+## How it works
 
----
+- A content script runs on `https://www.youtube.com/*`. When you are on the homepage (`/`), it clears YouTube's recommendation grid and mounts a React component in its place. It re-mounts after YouTube's in-app navigation (`yt-navigate-finish`).
+- The videos come from fetching `https://www.youtube.com/playlist?list=WL` with your existing YouTube session and reading the `ytInitialData` JSON embedded in that page. Nothing is sent anywhere else and no API key of your own is needed.
+- Clicking a video opens it inside the Watch Later playlist context.
+- Sort buttons: **Newest** (default), **Oldest**, or **Randomize**.
+- Styled to match YouTube's dark theme.
 
-## 🚀 What is this?
+Only the first page of the playlist that YouTube embeds in the HTML is shown, so very long Watch Later lists may be cut off.
 
-Tired of the endless algorithmic rabbit hole? **YouTube Watch Later Focus** is a Chrome extension that transforms your YouTube homepage from a distraction machine into a productivity tool. 
+## Known issue
 
-Instead of random recommendations designed to keep you scrolling, you'll see **only your Watch Later playlist**. 
+Each card has a remove button meant to take the video out of Watch Later through YouTube's internal `edit_playlist` endpoint. It does not work yet (last commit: "tried fixing watch later remove button but failed").
 
-**No redirects. No distractions. Just your curated list.**
+## Tech stack
 
-## ✨ Features
+[WXT](https://wxt.dev/) (Manifest V3), React 19, TypeScript. Permissions: `storage` and host access to `www.youtube.com`.
 
-- **🎯 Zero Distractions**: Replaces the default "Recommended" feed instantly.
-- **⚡ Seamless Integration**: Works in-place without redirecting you to a playlist page.
-- **🌑 Dark Mode Native**: Beautifully styled to match YouTube's dark theme.
-- **💨 Blazing Fast**: Built with [WXT](https://wxt.dev/) and React for optimal performance.
+## Development
 
-## 🛠️ Installation & Usage
+```bash
+npm install          # also runs `wxt prepare`
+npm run dev          # opens Chrome with the extension loaded
+npm run dev:firefox  # same for Firefox
+```
 
-1.  **Clone the repo**
-    ```bash
-    git clone https://github.com/teeaarbee/yt-watch-later-focus.git
-    ```
+## Build and install
 
-2.  **Install dependencies**
-    ```bash
-    npm install
-    ```
+```bash
+npm run build        # output in .output/chrome-mv3
+npm run zip          # zipped build for sharing
+```
 
-3.  **Run in Dev Mode**
-    ```bash
-    npm run dev
-    ```
-    *This will launch a Chrome instance with the extension pre-loaded!*
+Load `.output/chrome-mv3` as an unpacked extension from `chrome://extensions` (Developer mode on). `npm run build:firefox` and `npm run zip:firefox` produce the Firefox build.
 
-4.  **Build for Production**
-    ```bash
-    npm run build
-    ```
-    *Load the `.output/chrome-mv3` folder as an unpacked extension in Chrome.*
+The popup (`entrypoints/popup`) is still the WXT starter page and does nothing useful.
 
-## 📸 Preview
-
-*(Add a screenshot here later!)*
-
-## 🤝 Contributing
-
-Got an idea? Found a bug? Feel free to open an issue or submit a PR. Let's make YouTube better together!
-
----
-
-<div align="center">
-  <sub>Built with ❤️ by <a href="https://github.com/teeaarbee">teeaarbee</a></sub>
-</div>
+Status: works for viewing and sorting, remove button broken. Last changed November 2025.
